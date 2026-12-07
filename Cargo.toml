@@ -1,6 +1,6 @@
 [package]
 name = "plexus-auth-core"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2021"
 description = "Sealed-type primitives for the Plexus auth framework: AuthContext, VerifiedUser, Principal."
 license = "MIT"
@@ -133,7 +133,11 @@ tokio = { version = "1", default-features = false, features = ["sync"] }
 # both. Moving native to 10 (aws-lc-rs, a C build in every native consumer)
 # is its own decision, not this one.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-jsonwebtoken = "9"
+# The validator reads JWKs. Only the native test issuers read PEM fixtures.
+jsonwebtoken = { version = "9", default-features = false }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+jsonwebtoken = { version = "9", default-features = false, features = ["use_pem"] }
 
 # wasm32 only: randomness and the clock from the JS runtime (uuid's v4,
 # chrono's `Utc::now`, which otherwise compile and panic at the first call).
